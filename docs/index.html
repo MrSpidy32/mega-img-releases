@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>mega-img Releases Catalogue</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #181b24;
+      --border: #2a2f3d;
+      --text: #e6e9ef;
+      --muted: #9aa3b2;
+      --accent: #4f8cff;
+      --accent-hover: #70a3ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+    }
+    header {
+      max-width: 1200px;
+      margin: 0 auto 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    h1 { margin: 0; font-size: 1.6rem; }
+    .subtitle { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+    #search {
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      min-width: 260px;
+      font-size: 0.95rem;
+    }
+    .grid {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .thumbs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 4px;
+      background: #090b10;
+      padding: 4px;
+      height: 190px;
+    }
+    .thumbs img {
+      width: 100%;
+      height: 182px;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+    .body { padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .title { font-weight: 600; font-size: 1.05rem; word-break: break-word; }
+    .meta { color: var(--muted); font-size: 0.85rem; line-height: 1.45; }
+    .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 8px; }
+    .btn {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: #232a3b;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+    }
+    .btn:hover { color: var(--accent-hover); border-color: var(--accent); }
+    .empty { max-width: 1200px; margin: 40px auto; color: var(--muted); text-align: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>mega-img Releases Catalogue</h1>
+      <div class="subtitle" id="stats">Loading releases...</div>
+    </div>
+    <input id="search" type="search" placeholder="Search by title, tag, or date..." />
+  </header>
+  <main class="grid" id="grid"></main>
+  <div class="empty" id="empty" hidden>No matching releases found.</div>
+
+  <script>
+    const grid = document.getElementById("grid");
+    const empty = document.getElementById("empty");
+    const stats = document.getElementById("stats");
+    const search = document.getElementById("search");
+    let items = [];
+
+    function esc(text) {
+      return String(text || "").replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    function render(filterText = "") {
+      const q = filterText.trim().toLowerCase();
+      const filtered = items.filter(it =>
+        !q ||
+        (it.title || "").toLowerCase().includes(q) ||
+        (it.release_tag || "").toLowerCase().includes(q) ||
+        (it.created_at || "").toLowerCase().includes(q)
+      );
+      stats.textContent = `${filtered.length} release(s) shown (${items.length} total)`;
+      grid.innerHTML = "";
+      empty.hidden = filtered.length > 0;
+
+      for (const item of filtered) {
+        const thumbs = (item.thumbnails || []).map(src =>
+          `<img src="${esc(src)}" alt="${esc(item.title)} preview" loading="lazy" />`
+        ).join("");
+        const buttons = [];
+        for (const [label, key] of [["ZIP", "zip_urls"], ["CBZ", "cbz_urls"], ["PDF", "pdf_urls"]]) {
+          const urls = item[key] || [];
+          urls.forEach((entry, idx) => {
+            const suffix = urls.length > 1 ? ` #${idx + 1}` : "";
+            buttons.push(`<a class="btn" href="${esc(entry.url)}">${label}${suffix} (${esc(entry.size_human)})</a>`);
+          });
+        }
+        for (const gf of (item.gofile_links || [])) {
+          buttons.push(`<a class="btn" href="${esc(gf.download_page)}" target="_blank" rel="noopener">Gofile: ${esc(gf.filename)}</a>`);
+        }
+        if (item.release_url) {
+          buttons.push(`<a class="btn" href="${esc(item.release_url)}" target="_blank" rel="noopener">Release Page</a>`);
+        }
+
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `
+          ${thumbs ? `<div class="thumbs">${thumbs}</div>` : ""}
+          <div class="body">
+            <div class="title">${esc(item.title)}</div>
+            <div class="meta">
+              <div><strong>Images:</strong> ${item.image_count} (${esc(item.total_images_human)}) | <strong>Skipped:</strong> ${item.skipped_non_image_count}</div>
+              <div><strong>Tag:</strong> <code>${esc(item.release_tag)}</code> | <strong>Date:</strong> ${esc(item.created_at)}</div>
+              ${item.runner_ip ? `<div><strong>Runner IP:</strong> <code>${esc(item.runner_ip)}</code></div>` : ""}
+              ${item.source_url ? `<div><a href="${esc(item.source_url)}" target="_blank" rel="noopener" style="color:#8cb4ff">MEGA Source Link</a></div>` : ""}
+            </div>
+            <div class="links">${buttons.join("")}</div>
+          </div>
+        `;
+        grid.appendChild(card);
+      }
+    }
+
+    fetch("data/releases.json")
+      .then(r => r.json())
+      .then(data => { items = data; render(); })
+      .catch(() => { stats.textContent = "Failed to load data/releases.json"; });
+
+    search.addEventListener("input", () => render(search.value));
+  </script>
+</body>
+</html>
