@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>mega-img Gallery — On-Device Byte-Range ZIP Viewer</title>
+  <style>
+    :root {
+      --bg: #0d1016;
+      --surface: #151923;
+      --surface-2: #1c2230;
+      --border: #2a3142;
+      --text: #eef2f8;
+      --muted: #98a2b3;
+      --accent: #4f8cff;
+      --accent-hover: #70a3ff;
+      --ok: #38c172;
+      --warn: #f59e0b;
+      --tile-min: 220px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    body.drag-over::after {
+      content: "Drop .zip or .cbz archive to view full-resolution images on device";
+      position: fixed;
+      inset: 14px;
+      z-index: 200;
+      border: 2px dashed var(--accent);
+      border-radius: 16px;
+      background: rgba(13, 16, 22, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--accent-hover);
+      pointer-events: none;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { color: var(--accent-hover); }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(13, 16, 22, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+    }
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand { display: flex; flex-direction: column; gap: 3px; min-width: 240px; }
+    .brand-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .back-link {
+      font-size: 0.84rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    h1 { margin: 0; font-size: 1.15rem; font-weight: 650; word-break: break-word; }
+    .stats { color: var(--muted); font-size: 0.84rem; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+    }
+    .pill.ok { color: var(--ok); border-color: rgba(56, 193, 114, 0.35); }
+    .pill.warn { color: var(--warn); border-color: rgba(245, 158, 11, 0.35); }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    input[type="search"], input[type="url"], select {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.86rem;
+    }
+    input[type="search"] { min-width: 170px; }
+    .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent-hover); }
+    .btn.primary { background: var(--accent); color: #08101f; border-color: var(--accent); }
+    .btn.primary:hover { background: var(--accent-hover); color: #08101f; }
+    .source-bar {
+      max-width: 1440px;
+      width: 100%;
+      margin: 12px auto 0;
+      padding: 0 20px;
+    }
+    .source-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .source-card form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 1; justify-content: flex-end; }
+    .source-card input[type="url"] { min-width: 240px; flex: 1; max-width: 460px; }
+    .main {
+      max-width: 1440px;
+      width: 100%;
+      margin: 16px auto 40px;
+      padding: 0 20px;
+      flex: 1;
+    }
+    .banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    .banner.error { border-color: rgba(245, 158, 11, 0.45); color: #fde68a; }
+    .banner-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(var(--tile-min), 1fr));
+      gap: 12px;
+    }
+    .tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+    .tile:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .thumb-wrap {
+      position: relative;
+      aspect-ratio: 3 / 4;
+      background: #090b10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .thumb-placeholder {
+      padding: 12px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .tile-foot {
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .tile-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text);
+      font-weight: 500;
+    }
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(5, 7, 11, 0.94);
+      display: flex;
+      flex-direction: column;
+      padding: 14px 20px;
+    }
+    .lightbox[hidden] { display: none; }
+    .lb-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .lb-meta { font-size: 0.9rem; color: var(--muted); word-break: break-word; }
+    .lb-meta strong { color: var(--text); }
+    .lb-actions { display: flex; gap: 8px; align-items: center; }
+    .lb-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .lb-stage img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 6px;
+      box-shadow: 0 12px 48px rgba(0, 0, 0, 0.65);
+    }
+    .lb-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(21, 25, 35, 0.82);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      width: 44px;
+      height: 44px;
+      font-size: 1.25rem;
+      cursor: pointer;
+    }
+    .lb-nav:hover { border-color: var(--accent); color: var(--accent); }
+    .lb-prev { left: 10px; }
+    .lb-next { right: 10px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-row">
+          <a class="back-link" href="index.html">← Catalogue</a>
+          <h1 id="gallery-title">mega-img Byte-Range Gallery</h1>
+        </div>
+        <div class="stats">
+          <span id="gallery-stats">Ready — drop a .zip/.cbz or pick a release</span>
+          <span class="pill" id="mode-pill">On-Device</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <select id="release-select" aria-label="Select release"></select>
+        <select id="part-select" aria-label="Filter ZIP part" hidden></select>
+        <input id="filter-input" type="search" placeholder="Filter filenames..." />
+        <select id="size-select" aria-label="Grid density">
+          <option value="165px">Compact</option>
+          <option value="220px" selected>Medium</option>
+          <option value="310px">Large</option>
+        </select>
+        <label class="btn primary" title="Open a .zip or .cbz from your device without extracting">
+          Open Local ZIP / CBZ
+          <input id="local-zip-input" type="file" accept=".zip,.cbz" hidden />
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <div class="source-bar">
+    <div class="source-card">
+      <div>
+        <strong>100% On-Device Byte-Range Engine:</strong> Drag &amp; drop any <code>.zip</code> / <code>.cbz</code> anywhere (zero extraction via <code>File.slice()</code>), or paste any CORS-enabled ZIP URL:
+      </div>
+      <form id="url-form">
+        <input id="zip-url-input" type="url" placeholder="https://.../album.zip (CORS Range enabled)" />
+        <button class="btn" type="submit">Load ZIP URL</button>
+      </form>
+    </div>
+  </div>
+
+  <main class="main">
+    <div id="status-banner" class="banner" hidden></div>
+    <div id="gallery-grid" class="grid"></div>
+  </main>
+
+  <div id="lightbox" class="lightbox" hidden>
+    <div class="lb-top">
+      <div class="lb-meta" id="lb-meta">Image</div>
+      <div class="lb-actions">
+        <button class="btn" id="lb-download" type="button">Download Image</button>
+        <button class="btn" id="lb-close" type="button">Close (Esc)</button>
+      </div>
+    </div>
+    <div class="lb-stage">
+      <button class="lb-nav lb-prev" id="lb-prev" type="button" aria-label="Previous image">‹</button>
+      <img id="lb-img" alt="Full resolution preview" />
+      <button class="lb-nav lb-next" id="lb-next" type="button" aria-label="Next image">›</button>
+    </div>
+  </div>
+
+  <script>
+    const PAGES_BASE = location.hostname.endsWith(".github.io")
+      ? "."
+      : "https://mrspidy32.github.io/mega-img-releases";
+    const RELEASE_DOWNLOAD_PREFIX = "https://github.com/MrSpidy32/mega-img-releases/releases/download/";
+    const DEFAULT_WORKER_URL = "https://mega-img-proxy.worker.beacon.host";
+    const IMAGE_EXT_RE = /\.(jpe?g|png|webp|gif|bmp|avif)$/i;
+    const MAX_CONCURRENT_FETCHES = 4;
+
+    const params = new URLSearchParams(location.search);
+    // Optional query override (?proxy=...); auto-detects local device proxy or uses Beacon Worker.
+    let activeProxy = (params.get("proxy") || params.get("worker") || "").replace(/\/+$/, "");
+    let usingLocalProxy = false;
+
+    const titleEl = document.getElementById("gallery-title");
+    const statsEl = document.getElementById("gallery-stats");
+    const modePill = document.getElementById("mode-pill");
+    const releaseSelect = document.getElementById("release-select");
+    const partSelect = document.getElementById("part-select");
+    const filterInput = document.getElementById("filter-input");
+    const sizeSelect = document.getElementById("size-select");
+    const localZipInput = document.getElementById("local-zip-input");
+    const urlForm = document.getElementById("url-form");
+    const zipUrlInput = document.getElementById("zip-url-input");
+    const bannerEl = document.getElementById("status-banner");
+    const gridEl = document.getElementById("gallery-grid");
+
+    const lightboxEl = document.getElementById("lightbox");
+    const lbImgEl = document.getElementById("lb-img");
+    const lbMetaEl = document.getElementById("lb-meta");
+    const lbDownloadBtn = document.getElementById("lb-download");
+    const lbCloseBtn = document.getElementById("lb-close");
+    const lbPrevBtn = document.getElementById("lb-prev");
+    const lbNextBtn = document.getElementById("lb-next");
+
+    let releasesCatalog = [];
+    let currentEntries = [];
+    let filteredEntries = [];
+    let partUrlMap = new Map();
+    let localFile = null;
+    let blobUrlCache = new Map();
+    let inflightMap = new Map();
+    let lightboxIndex = -1;
+    let observer = null;
+
+    function formatBytes(bytes) {
+      if (!Number.isFinite(bytes) || bytes < 0) return "?";
+      const units = ["B", "KB", "MB", "GB"];
+      let v = bytes;
+      let i = 0;
+      while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
+      return `${v.toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
+    }
+
+    function guessMime(name) {
+      const lower = String(name || "").toLowerCase();
+      if (lower.endsWith(".png")) return "image/png";
+      if (lower.endsWith(".webp")) return "image/webp";
+      if (lower.endsWith(".gif")) return "image/gif";
+      if (lower.endsWith(".bmp")) return "image/bmp";
+      if (lower.endsWith(".avif")) return "image/avif";
+      return "image/jpeg";
+    }
+
+    function showBanner(msg, isError = false, extraNodes = []) {
+      bannerEl.innerHTML = "";
+      if (!msg) {
+        bannerEl.hidden = true;
+        bannerEl.classList.remove("error");
+        return;
+      }
+      bannerEl.hidden = false;
+      bannerEl.classList.toggle("error", isError);
+      const p = document.createElement("div");
+      p.textContent = msg;
+      bannerEl.appendChild(p);
+      if (extraNodes.length) {
+        const actions = document.createElement("div");
+        actions.className = "banner-actions";
+        extraNodes.forEach(n => actions.appendChild(n));
+        bannerEl.appendChild(actions);
+      }
+    }
+
+    function setModePill(text, tone = "") {
+      modePill.textContent = text;
+      modePill.className = `pill ${tone}`.trim();
+    }
+
+    function buildTargetUrl(zipUrl, mime = "application/octet-stream") {
+      if (activeProxy && (params.has("proxy") || params.has("worker") || zipUrl.startsWith(RELEASE_DOWNLOAD_PREFIX))) {
+        return `${activeProxy}?url=${encodeURIComponent(zipUrl)}&mime=${encodeURIComponent(mime)}`;
+      }
+      return zipUrl;
+    }
+
+    async function detectLocalProxy() {
+      if (activeProxy) return;
+      if (location.hostname === "127.0.0.1" || location.hostname === "localhost") {
+        activeProxy = `${location.origin}/proxy`;
+        usingLocalProxy = true;
+        return;
+      }
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 350);
+      try {
+        const res = await fetch("http://127.0.0.1:8787/health", { signal: ctrl.signal });
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.ok) {
+            activeProxy = "http://127.0.0.1:8787/proxy";
+            usingLocalProxy = true;
+            return;
+          }
+        }
+      } catch {
+        // Local proxy not running on device; use deployed Beacon Worker for GitHub Release ranges.
+      } finally {
+        clearTimeout(timer);
+      }
+      activeProxy = DEFAULT_WORKER_URL;
+    }
+
+    function clearCache() {
+      for (const url of blobUrlCache.values()) {
+        URL.revokeObjectURL(url);
+      }
+      blobUrlCache.clear();
+      inflightMap.clear();
+      if (observer) observer.disconnect();
+    }
+
+    const fetchQueue = [];
+    let activeFetches = 0;
+    function scheduleTask(fn) {
+      return new Promise((resolve, reject) => {
+        fetchQueue.push({ fn, resolve, reject });
+        pumpQueue();
+      });
+    }
+    function pumpQueue() {
+      while (activeFetches < MAX_CONCURRENT_FETCHES && fetchQueue.length > 0) {
+        const job = fetchQueue.shift();
+        activeFetches++;
+        Promise.resolve()
+          .then(job.fn)
+          .then(job.resolve, job.reject)
+          .finally(() => {
+            activeFetches--;
+            pumpQueue();
+          });
+      }
+    }
+
+    async function fetchByteRange(zipUrl, start, end, mime = "application/octet-stream") {
+      if (localFile) {
+        return localFile.slice(start, end + 1).arrayBuffer();
+      }
+      const res = await fetch(buildTargetUrl(zipUrl, mime), {
+        headers: { Range: `bytes=${start}-${end}` },
+      });
+      if (!res.ok && res.status !== 206) {
+        throw new Error(`HTTP ${res.status} while reading bytes ${start}-${end}`);
+      }
+      return res.arrayBuffer();
+    }
+
+    async function getRemoteSize(zipUrl) {
+      if (localFile) return localFile.size;
+      const res = await fetch(buildTargetUrl(zipUrl), {
+        headers: { Range: "bytes=0-0" },
+      });
+      if (res.status === 206) {
+        const cr = res.headers.get("Content-Range") || "";
+        const m = cr.match(/\/(\d+)$/);
+        if (m) return Number(m[1]);
+      }
+      const cl = res.headers.get("Content-Length");
+      if (cl) return Number(cl);
+      throw new Error(`Cannot determine archive size for ${zipUrl}`);
+    }
+
+    function readUint64LE(dv, offset) {
+      const lo = dv.getUint32(offset, true);
+      const hi = dv.getUint32(offset + 4, true);
+      return hi * 4294967296 + lo;
+    }
+
+    async function inspectZipCentralDirectory(zipUrl, partIdx) {
+      const totalSize = await getRemoteSize(zipUrl);
+      const tailLen = Math.min(totalSize, 65557);
+      const tailStart = totalSize - tailLen;
+      const tailBuf = await fetchByteRange(zipUrl, tailStart, totalSize - 1);
+      const tailDv = new DataView(tailBuf);
+
+      let eocdPos = -1;
+      for (let i = tailBuf.byteLength - 22; i >= 0; i--) {
+        if (tailDv.getUint32(i, true) === 0x06054b50) {
+          const commentLen = tailDv.getUint16(i + 20, true);
+          if (i + 22 + commentLen === tailBuf.byteLength) {
+            eocdPos = i;
+            break;
+          }
+        }
+      }
+      if (eocdPos < 0) throw new Error("ZIP End of Central Directory not found.");
+
+      let cdSize = tailDv.getUint32(eocdPos + 12, true);
+      let cdOffset = tailDv.getUint32(eocdPos + 16, true);
+
+      if ((cdOffset === 0xffffffff || cdSize === 0xffffffff) && eocdPos >= 20) {
+        const locPos = eocdPos - 20;
+        if (tailDv.getUint32(locPos, true) === 0x07064b50) {
+          const zip64EocdOffset = readUint64LE(tailDv, locPos + 8);
+          const z64Buf = await fetchByteRange(zipUrl, zip64EocdOffset, zip64EocdOffset + 55);
+          const z64Dv = new DataView(z64Buf);
+          if (z64Dv.getUint32(0, true) === 0x06064b50) {
+            cdSize = readUint64LE(z64Dv, 40);
+            cdOffset = readUint64LE(z64Dv, 48);
+          }
+        }
+      }
+
+      const cdBuf = await fetchByteRange(zipUrl, cdOffset, cdOffset + cdSize - 1);
+      const cdDv = new DataView(cdBuf);
+      const decoder = new TextDecoder("utf-8", { fatal: false });
+      const entries = [];
+      let ptr = 0;
+
+      while (ptr + 46 <= cdBuf.byteLength) {
+        if (cdDv.getUint32(ptr, true) !== 0x02014b50) break;
+        const method = cdDv.getUint16(ptr + 10, true);
+        let compSize = cdDv.getUint32(ptr + 20, true);
+        let uncompSize = cdDv.getUint32(ptr + 24, true);
+        const nameLen = cdDv.getUint16(ptr + 28, true);
+        const extraLen = cdDv.getUint16(ptr + 30, true);
+        const commentLen = cdDv.getUint16(ptr + 32, true);
+        let localOffset = cdDv.getUint32(ptr + 42, true);
+
+        const nameBytes = new Uint8Array(cdBuf, ptr + 46, nameLen);
+        const name = decoder.decode(nameBytes);
+
+        if (uncompSize === 0xffffffff || compSize === 0xffffffff || localOffset === 0xffffffff) {
+          let ex = ptr + 46 + nameLen;
+          const exEnd = ex + extraLen;
+          while (ex + 4 <= exEnd) {
+            const hdrId = cdDv.getUint16(ex, true);
+            const hdrSize = cdDv.getUint16(ex + 2, true);
+            if (hdrId === 0x0001) {
+              let f = ex + 4;
+              if (uncompSize === 0xffffffff && f + 8 <= ex + 4 + hdrSize) {
+                uncompSize = readUint64LE(cdDv, f); f += 8;
+              }
+              if (compSize === 0xffffffff && f + 8 <= ex + 4 + hdrSize) {
+                compSize = readUint64LE(cdDv, f); f += 8;
+              }
+              if (localOffset === 0xffffffff && f + 8 <= ex + 4 + hdrSize) {
+                localOffset = readUint64LE(cdDv, f);
+              }
+              break;
+            }
+            ex += 4 + hdrSize;
+          }
+        }
+
+        ptr += 46 + nameLen + extraLen + commentLen;
+        if (!name.endsWith("/") && IMAGE_EXT_RE.test(name)) {
+          entries.push({
+            name,
+            part_idx: partIdx,
+            local_offset: localOffset,
+            name_byte_len: nameLen,
+            comp_size: compSize,
+            size: uncompSize,
+            total_zip_size: totalSize,
+            method,
+            mime: guessMime(name),
+          });
+        }
+      }
+      return entries;
+    }
+
+    async function inflateRawBytes(buffer) {
+      if (typeof DecompressionStream === "undefined") {
+        throw new Error("This browser does not support DecompressionStream('deflate-raw').");
+      }
+      const stream = new Blob([buffer]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      return new Response(stream).arrayBuffer();
+    }
+
+    async function extractEntryBytes(entry) {
+      const zipUrl = localFile ? "local://zip" : partUrlMap.get(entry.part_idx);
+      if (!zipUrl) throw new Error(`Missing ZIP source for part ${entry.part_idx}`);
+
+      let payloadBuf;
+      if (typeof entry.offset === "number" && typeof entry.length === "number") {
+        payloadBuf = await fetchByteRange(zipUrl, entry.offset, entry.offset + entry.length - 1, entry.mime);
+      } else {
+        const maxPadding = 128;
+        const start = entry.local_offset;
+        const specEnd = start + 30 + entry.name_byte_len + maxPadding + entry.comp_size - 1;
+        const end = entry.total_zip_size ? Math.min(entry.total_zip_size - 1, specEnd) : specEnd;
+        const buf = await fetchByteRange(zipUrl, start, end, entry.mime);
+        const dv = new DataView(buf);
+        if (dv.getUint32(0, true) !== 0x04034b50) {
+          throw new Error(`Invalid ZIP local header at offset ${start}`);
+        }
+        const localNameLen = dv.getUint16(26, true);
+        const localExtraLen = dv.getUint16(28, true);
+        const dataRelStart = 30 + localNameLen + localExtraLen;
+        const dataRelEnd = dataRelStart + entry.comp_size;
+        if (dataRelEnd <= buf.byteLength) {
+          payloadBuf = buf.slice(dataRelStart, dataRelEnd);
+        } else {
+          const absStart = start + dataRelStart;
+          payloadBuf = await fetchByteRange(zipUrl, absStart, absStart + entry.comp_size - 1, entry.mime);
+        }
+      }
+
+      if (entry.method === 8) {
+        payloadBuf = await inflateRawBytes(payloadBuf);
+      } else if (entry.method !== 0) {
+        throw new Error(`Unsupported ZIP compression method ${entry.method}`);
+      }
+      return new Blob([payloadBuf], { type: entry.mime || guessMime(entry.name) });
+    }
+
+    function getEntryKey(entry, idx) {
+      return `${entry.part_idx || 1}:${entry.offset ?? entry.local_offset}:${idx}:${entry.name}`;
+    }
+
+    function ensureEntryUrl(entry, idx) {
+      const key = getEntryKey(entry, idx);
+      if (blobUrlCache.has(key)) {
+        return Promise.resolve(blobUrlCache.get(key));
+      }
+      if (inflightMap.has(key)) {
+        return inflightMap.get(key);
+      }
+      const p = scheduleTask(async () => {
+        const blob = await extractEntryBytes(entry);
+        const url = URL.createObjectURL(blob);
+        blobUrlCache.set(key, url);
+        return url;
+      }).finally(() => {
+        inflightMap.delete(key);
+      });
+      inflightMap.set(key, p);
+      return p;
+    }
+
+    function populatePartFilter(entries) {
+      const parts = Array.from(new Set(entries.map(e => e.part_idx || 1))).sort((a, b) => a - b);
+      if (parts.length <= 1) {
+        partSelect.hidden = true;
+        partSelect.innerHTML = "";
+        return;
+      }
+      partSelect.hidden = false;
+      partSelect.innerHTML = `<option value="all">All Parts (${parts.length})</option>` +
+        parts.map(p => `<option value="${p}">Part ${p}</option>`).join("");
+    }
+
+    function renderGrid(directFetchBlockedMsg = "") {
+      const q = filterInput.value.trim().toLowerCase();
+      const selectedPart = partSelect.hidden ? "all" : partSelect.value;
+
+      filteredEntries = currentEntries.filter(e => {
+        if (selectedPart !== "all" && String(e.part_idx || 1) !== selectedPart) return false;
+        if (q && !e.name.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const totalBytes = filteredEntries.reduce((s, e) => s + (e.size || 0), 0);
+      statsEl.textContent = `${filteredEntries.length} / ${currentEntries.length} image(s) (${formatBytes(totalBytes)})`;
+
+      if (observer) observer.disconnect();
+      gridEl.innerHTML = "";
+
+      const frag = document.createDocumentFragment();
+      observer = new IntersectionObserver((items) => {
+        for (const it of items) {
+          if (!it.isIntersecting) continue;
+          const tile = it.target;
+          observer.unobserve(tile);
+          const idx = Number(tile.dataset.idx);
+          const entry = filteredEntries[idx];
+          if (!entry) continue;
+          const img = tile.querySelector("img");
+          const status = tile.querySelector(".thumb-placeholder");
+          ensureEntryUrl(entry, idx)
+            .then((objUrl) => {
+              img.src = objUrl;
+              img.hidden = false;
+              status.hidden = true;
+            })
+            .catch((err) => {
+              status.textContent = directFetchBlockedMsg || `Drop local ZIP to view (${err.message})`;
+            });
+        }
+      }, { rootMargin: "400px 0px" });
+
+      filteredEntries.forEach((entry, idx) => {
+        const tile = document.createElement("article");
+        tile.className = "tile";
+        tile.dataset.idx = String(idx);
+
+        const wrap = document.createElement("div");
+        wrap.className = "thumb-wrap";
+        const placeholder = document.createElement("div");
+        placeholder.className = "thumb-placeholder";
+        placeholder.textContent = localFile ? "Reading slice..." : "Fetching range...";
+        const img = document.createElement("img");
+        img.alt = entry.name;
+        img.hidden = true;
+
+        const key = getEntryKey(entry, idx);
+        if (blobUrlCache.has(key)) {
+          img.src = blobUrlCache.get(key);
+          img.hidden = false;
+          placeholder.hidden = true;
+        }
+
+        wrap.append(placeholder, img);
+
+        const foot = document.createElement("div");
+        foot.className = "tile-foot";
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "tile-name";
+        nameSpan.title = entry.name;
+        nameSpan.textContent = entry.name.split("/").pop() || entry.name;
+        const sizeSpan = document.createElement("span");
+        sizeSpan.textContent = formatBytes(entry.size);
+        foot.append(nameSpan, sizeSpan);
+
+        tile.append(wrap, foot);
+        tile.addEventListener("click", () => openLightbox(idx));
+        frag.appendChild(tile);
+        if (!blobUrlCache.has(key)) {
+          observer.observe(tile);
+        }
+      });
+
+      gridEl.appendChild(frag);
+    }
+
+    async function openLightbox(idx) {
+      if (idx < 0 || idx >= filteredEntries.length) return;
+      lightboxIndex = idx;
+      const entry = filteredEntries[idx];
+      lightboxEl.hidden = false;
+      lbMetaEl.innerHTML = `<strong>${entry.name}</strong> — ${formatBytes(entry.size)} (Part ${entry.part_idx || 1}, ${idx + 1}/${filteredEntries.length})`;
+      lbImgEl.removeAttribute("src");
+      try {
+        const url = await ensureEntryUrl(entry, idx);
+        if (lightboxIndex === idx) {
+          lbImgEl.src = url;
+        }
+      } catch (err) {
+        lbMetaEl.textContent = `Cannot load ${entry.name}: ${err.message}`;
+      }
+    }
+
+    function closeLightbox() {
+      lightboxEl.hidden = true;
+      lightboxIndex = -1;
+    }
+
+    function buildDownloadNodes(releaseMeta) {
+      const nodes = [];
+      (releaseMeta?.zip_urls || []).forEach((z, idx) => {
+        const a = document.createElement("a");
+        a.className = "btn primary";
+        a.href = z.url;
+        a.textContent = `Download ZIP${releaseMeta.zip_urls.length > 1 ? ` #${idx + 1}` : ""} (${z.size_human})`;
+        nodes.push(a);
+      });
+      const pickBtn = document.createElement("button");
+      pickBtn.type = "button";
+      pickBtn.className = "btn";
+      pickBtn.textContent = "Open Downloaded ZIP / CBZ";
+      pickBtn.onclick = () => localZipInput.click();
+      nodes.push(pickBtn);
+      return nodes;
+    }
+
+    async function loadRemoteUrl(zipUrl, label = "Remote ZIP") {
+      clearCache();
+      localFile = null;
+      currentEntries = [];
+      partUrlMap = new Map([[1, zipUrl]]);
+      titleEl.textContent = label;
+      setModePill("Direct Remote Range", "");
+      showBanner("Inspecting ZIP Central Directory directly from URL...");
+      try {
+        currentEntries = await inspectZipCentralDirectory(zipUrl, 1);
+        const usesDeflate = currentEntries.some(e => e.method === 8);
+        setModePill(usesDeflate ? "Direct URL (Inflate)" : "Direct URL (Stored)", "ok");
+        showBanner("");
+        populatePartFilter(currentEntries);
+        renderGrid();
+      } catch (err) {
+        setModePill("CORS / Remote Blocked", "warn");
+        showBanner(
+          `Direct browser Range request failed (${err.message}). Download the ZIP/CBZ file and drop it here to browse instantly on your device without extracting.`,
+          true
+        );
+        renderGrid();
+      }
+    }
+
+    async function loadRelease(tag) {
+      clearCache();
+      localFile = null;
+      currentEntries = [];
+      partUrlMap = new Map();
+      showBanner("Loading release index...");
+      setModePill("Checking Source", "");
+
+      const releaseMeta = releasesCatalog.find(r => r.release_tag === tag);
+      titleEl.textContent = releaseMeta?.title || tag || "mega-img Gallery";
+
+      // 1) Try precomputed manifest docs/data/galleries/<tag>.json
+      try {
+        const manifestRes = await fetch(`${PAGES_BASE}/data/galleries/${encodeURIComponent(tag)}.json`);
+        if (manifestRes.ok) {
+          const manifest = await manifestRes.json();
+          (manifest.zip_urls || []).forEach((item, i) => {
+            partUrlMap.set(i + 1, item.url);
+          });
+          currentEntries = manifest.entries || [];
+
+          // Probe whether browser can read range directly or via local device proxy
+          const testZip = partUrlMap.get(1);
+          let directOk = Boolean(activeProxy);
+          if (!directOk && testZip) {
+            try {
+              const probe = await fetch(buildTargetUrl(testZip), { headers: { Range: "bytes=0-0" } });
+              directOk = probe.ok || probe.status === 206;
+            } catch {
+              directOk = false;
+            }
+          }
+
+          if (directOk) {
+            setModePill(usingLocalProxy ? "Local Proxy (206 Range)" : "Cloud Byte-Range", "ok");
+            showBanner("");
+            populatePartFilter(currentEntries);
+            renderGrid();
+          } else {
+            setModePill("Indexed • Local ZIP / Proxy", "warn");
+            showBanner(
+              `Found ${currentEntries.length} indexed images. GitHub Release URLs block direct cross-origin browser Range requests. Run the local device proxy ("curl -fsSL https://mega-img-gallery.beacon.host/local_proxy.py | python3 -") and refresh, OR download a ZIP below and drop it onto this page:`,
+              false,
+              buildDownloadNodes(releaseMeta)
+            );
+            populatePartFilter(currentEntries);
+            renderGrid("Start local_proxy.py or drop ZIP here");
+          }
+          return;
+        }
+      } catch {
+        // Fall through.
+      }
+
+      // 2) Try direct Central Directory inspection
+      if (!releaseMeta || !(releaseMeta.zip_urls || []).length) {
+        setModePill("On-Device", "");
+        showBanner("Drop a local .zip or .cbz anywhere on this page to browse its full-resolution images without extracting.");
+        renderGrid();
+        return;
+      }
+
+      try {
+        const all = [];
+        for (let i = 0; i < releaseMeta.zip_urls.length; i++) {
+          const zipUrl = releaseMeta.zip_urls[i].url;
+          const partIdx = i + 1;
+          partUrlMap.set(partIdx, zipUrl);
+          showBanner(`Inspecting remote ZIP (${partIdx}/${releaseMeta.zip_urls.length})...`);
+          const partEntries = await inspectZipCentralDirectory(zipUrl, partIdx);
+          all.push(...partEntries);
+        }
+        currentEntries = all;
+        const usesDeflate = all.some(e => e.method === 8);
+        setModePill(usesDeflate ? "Direct Range + Inflate" : "Direct Range", "ok");
+        showBanner("");
+        populatePartFilter(currentEntries);
+        renderGrid();
+      } catch {
+        setModePill("Local Proxy or ZIP Needed", "warn");
+        showBanner(
+          'GitHub Release URLs block cross-origin browser Range requests. Run "curl -fsSL https://mega-img-gallery.beacon.host/local_proxy.py | python3 -" on your device and open http://127.0.0.1:8787 (or refresh here), OR download a ZIP below and drop it onto this page:',
+          false,
+          buildDownloadNodes(releaseMeta)
+        );
+        populatePartFilter([]);
+        renderGrid();
+      }
+    }
+
+    async function loadLocalZipFile(file) {
+      clearCache();
+      localFile = file;
+      partUrlMap = new Map([[1, "local://zip"]]);
+      titleEl.textContent = file.name;
+      setModePill("On-Device File.slice()", "ok");
+      showBanner("Reading ZIP index on device...");
+      try {
+        currentEntries = await inspectZipCentralDirectory("local://zip", 1);
+        const usesDeflate = currentEntries.some(e => e.method === 8);
+        setModePill(usesDeflate ? "On-Device (Inflate)" : "On-Device (Direct)", "ok");
+        showBanner("");
+        populatePartFilter(currentEntries);
+        renderGrid();
+      } catch (err) {
+        setModePill("Error", "warn");
+        showBanner(`Failed to parse local ZIP: ${err.message}`, true);
+      }
+    }
+
+    async function init() {
+      await detectLocalProxy();
+      const directZipParam = params.get("zip");
+      if (directZipParam) {
+        zipUrlInput.value = directZipParam;
+        await loadRemoteUrl(directZipParam, "Direct ZIP URL");
+        return;
+      }
+
+      try {
+        const res = await fetch(`${PAGES_BASE}/data/releases.json`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        releasesCatalog = await res.json();
+      } catch {
+        setModePill("On-Device Offline", "ok");
+        showBanner("Drop any .zip or .cbz file anywhere on this page, or click 'Open Local ZIP / CBZ' above to inspect and view images right on your device.");
+        return;
+      }
+
+      releaseSelect.innerHTML = releasesCatalog
+        .map(r => `<option value="${r.release_tag}">${r.title} (${r.image_count} imgs)</option>`)
+        .join("");
+
+      if (!releasesCatalog.length) {
+        showBanner("Drop any .zip or .cbz archive here to view images on device.");
+        return;
+      }
+
+      const requestedTag = params.get("tag");
+      const initialTag = releasesCatalog.some(r => r.release_tag === requestedTag)
+        ? requestedTag
+        : releasesCatalog[0].release_tag;
+      releaseSelect.value = initialTag;
+      await loadRelease(initialTag);
+    }
+
+    releaseSelect.addEventListener("change", () => {
+      const next = new URL(location.href);
+      next.searchParams.delete("zip");
+      next.searchParams.set("tag", releaseSelect.value);
+      history.replaceState(null, "", next);
+      loadRelease(releaseSelect.value);
+    });
+    partSelect.addEventListener("change", () => renderGrid());
+    filterInput.addEventListener("input", () => renderGrid());
+    sizeSelect.addEventListener("change", () => {
+      document.documentElement.style.setProperty("--tile-min", sizeSelect.value);
+    });
+    localZipInput.addEventListener("change", (ev) => {
+      const file = ev.target.files?.[0];
+      if (file) loadLocalZipFile(file);
+    });
+    urlForm.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      const val = zipUrlInput.value.trim();
+      if (val) loadRemoteUrl(val, val.split("/").pop() || "Remote ZIP");
+    });
+
+    // Page-wide drag-and-drop for zero-extract on-device viewing
+    let dragCounter = 0;
+    window.addEventListener("dragenter", (ev) => {
+      ev.preventDefault();
+      dragCounter++;
+      document.body.classList.add("drag-over");
+    });
+    window.addEventListener("dragleave", (ev) => {
+      ev.preventDefault();
+      dragCounter = Math.max(0, dragCounter - 1);
+      if (dragCounter === 0) document.body.classList.remove("drag-over");
+    });
+    window.addEventListener("dragover", (ev) => ev.preventDefault());
+    window.addEventListener("drop", (ev) => {
+      ev.preventDefault();
+      dragCounter = 0;
+      document.body.classList.remove("drag-over");
+      const file = ev.dataTransfer?.files?.[0];
+      if (file) loadLocalZipFile(file);
+    });
+
+    lbCloseBtn.addEventListener("click", closeLightbox);
+    lbPrevBtn.addEventListener("click", () => openLightbox((lightboxIndex - 1 + filteredEntries.length) % filteredEntries.length));
+    lbNextBtn.addEventListener("click", () => openLightbox((lightboxIndex + 1) % filteredEntries.length));
+    lbDownloadBtn.addEventListener("click", async () => {
+      if (lightboxIndex < 0) return;
+      const entry = filteredEntries[lightboxIndex];
+      const url = await ensureEntryUrl(entry, lightboxIndex);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = entry.name.split("/").pop() || "image.jpg";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    });
+    lightboxEl.addEventListener("click", (ev) => {
+      if (ev.target === lightboxEl) closeLightbox();
+    });
+    window.addEventListener("keydown", (ev) => {
+      if (lightboxEl.hidden) return;
+      if (ev.key === "Escape") closeLightbox();
+      else if (ev.key === "ArrowLeft") lbPrevBtn.click();
+      else if (ev.key === "ArrowRight") lbNextBtn.click();
+    });
+
+    init();
+  </script>
+</body>
+</html>

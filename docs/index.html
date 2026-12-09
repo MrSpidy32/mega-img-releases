@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>mega-img Releases Catalogue</title>
+  <title>mega-img Releases Catalogue &amp; Gallery</title>
   <style>
     :root {
       --bg: #0f1117;
@@ -33,6 +33,7 @@
     }
     h1 { margin: 0; font-size: 1.6rem; }
     .subtitle { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+    .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
     #search {
       padding: 10px 14px;
       border-radius: 8px;
@@ -87,6 +88,12 @@
       border: 1px solid var(--border);
     }
     .btn:hover { color: var(--accent-hover); border-color: var(--accent); }
+    .btn.primary {
+      background: var(--accent);
+      color: #08101f;
+      border-color: var(--accent);
+    }
+    .btn.primary:hover { background: var(--accent-hover); color: #08101f; }
     .empty { max-width: 1200px; margin: 40px auto; color: var(--muted); text-align: center; }
   </style>
 </head>
@@ -96,12 +103,18 @@
       <h1>mega-img Releases Catalogue</h1>
       <div class="subtitle" id="stats">Loading releases...</div>
     </div>
-    <input id="search" type="search" placeholder="Search by title, tag, or date..." />
+    <div class="header-actions">
+      <a class="btn primary" href="gallery.html">Open Byte-Range Gallery</a>
+      <input id="search" type="search" placeholder="Search by title, tag, or date..." />
+    </div>
   </header>
   <main class="grid" id="grid"></main>
   <div class="empty" id="empty" hidden>No matching releases found.</div>
 
   <script>
+    const PAGES_BASE = location.hostname.endsWith(".github.io")
+      ? "."
+      : "https://mrspidy32.github.io/mega-img-releases";
     const grid = document.getElementById("grid");
     const empty = document.getElementById("empty");
     const stats = document.getElementById("stats");
@@ -112,6 +125,11 @@
       return String(text || "").replace(/[&<>"']/g, ch => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[ch]));
+    }
+
+    function resolveAssetPath(relPath) {
+      if (/^https?:\/\//i.test(relPath)) return relPath;
+      return `${PAGES_BASE}/${String(relPath || "").replace(/^\/+/, "")}`;
     }
 
     function render(filterText = "") {
@@ -128,9 +146,12 @@
 
       for (const item of filtered) {
         const thumbs = (item.thumbnails || []).map(src =>
-          `<img src="${esc(src)}" alt="${esc(item.title)} preview" loading="lazy" />`
+          `<img src="${esc(resolveAssetPath(src))}" alt="${esc(item.title)} preview" loading="lazy" />`
         ).join("");
         const buttons = [];
+        buttons.push(
+          `<a class="btn primary" href="gallery.html?tag=${encodeURIComponent(item.release_tag || "")}">Open Gallery</a>`
+        );
         for (const [label, key] of [["ZIP", "zip_urls"], ["CBZ", "cbz_urls"], ["PDF", "pdf_urls"]]) {
           const urls = item[key] || [];
           urls.forEach((entry, idx) => {
@@ -164,7 +185,7 @@
       }
     }
 
-    fetch("data/releases.json")
+    fetch(`${PAGES_BASE}/data/releases.json`)
       .then(r => r.json())
       .then(data => { items = data; render(); })
       .catch(() => { stats.textContent = "Failed to load data/releases.json"; });
