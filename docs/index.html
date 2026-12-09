@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>mega-img Releases Catalogue &amp; Gallery</title>
+  <title>mega-img Releases Catalogue</title>
   <style>
     :root {
       --bg: #0f1117;
@@ -33,7 +33,6 @@
     }
     h1 { margin: 0; font-size: 1.6rem; }
     .subtitle { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
-    .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
     #search {
       padding: 10px 14px;
       border-radius: 8px;
@@ -88,12 +87,6 @@
       border: 1px solid var(--border);
     }
     .btn:hover { color: var(--accent-hover); border-color: var(--accent); }
-    .btn.primary {
-      background: var(--accent);
-      color: #08101f;
-      border-color: var(--accent);
-    }
-    .btn.primary:hover { background: var(--accent-hover); color: #08101f; }
     .empty { max-width: 1200px; margin: 40px auto; color: var(--muted); text-align: center; }
   </style>
 </head>
@@ -103,18 +96,12 @@
       <h1>mega-img Releases Catalogue</h1>
       <div class="subtitle" id="stats">Loading releases...</div>
     </div>
-    <div class="header-actions">
-      <a class="btn primary" href="gallery.html">Open Byte-Range Gallery</a>
-      <input id="search" type="search" placeholder="Search by title, tag, or date..." />
-    </div>
+    <input id="search" type="search" placeholder="Search by title, tag, or date..." />
   </header>
   <main class="grid" id="grid"></main>
   <div class="empty" id="empty" hidden>No matching releases found.</div>
 
   <script>
-    const PAGES_BASE = location.hostname.endsWith(".github.io")
-      ? "."
-      : "https://mrspidy32.github.io/mega-img-releases";
     const grid = document.getElementById("grid");
     const empty = document.getElementById("empty");
     const stats = document.getElementById("stats");
@@ -125,11 +112,6 @@
       return String(text || "").replace(/[&<>"']/g, ch => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[ch]));
-    }
-
-    function resolveAssetPath(relPath) {
-      if (/^https?:\/\//i.test(relPath)) return relPath;
-      return `${PAGES_BASE}/${String(relPath || "").replace(/^\/+/, "")}`;
     }
 
     function render(filterText = "") {
@@ -146,12 +128,9 @@
 
       for (const item of filtered) {
         const thumbs = (item.thumbnails || []).map(src =>
-          `<img src="${esc(resolveAssetPath(src))}" alt="${esc(item.title)} preview" loading="lazy" />`
+          `<img src="${esc(src)}" alt="${esc(item.title)} preview" loading="lazy" />`
         ).join("");
         const buttons = [];
-        buttons.push(
-          `<a class="btn primary" href="gallery.html?tag=${encodeURIComponent(item.release_tag || "")}">Open Gallery</a>`
-        );
         for (const [label, key] of [["ZIP", "zip_urls"], ["CBZ", "cbz_urls"], ["PDF", "pdf_urls"]]) {
           const urls = item[key] || [];
           urls.forEach((entry, idx) => {
@@ -159,8 +138,14 @@
             buttons.push(`<a class="btn" href="${esc(entry.url)}">${label}${suffix} (${esc(entry.size_human)})</a>`);
           });
         }
-        for (const gf of (item.gofile_links || [])) {
+        for gf of (item.gofile_links || []) {
           buttons.push(`<a class="btn" href="${esc(gf.download_page)}" target="_blank" rel="noopener">Gofile: ${esc(gf.filename)}</a>`);
+        }
+        for (const pd of (item.pixeldrain_links || [])) {
+          buttons.push(`<a class="btn" href="${esc(pd.download_page)}" target="_blank" rel="noopener">Pixeldrain: ${esc(pd.filename)}</a>`);
+        }
+        if (item.imgbb_album_url) {
+          buttons.push(`<a class="btn" href="${esc(item.imgbb_album_url)}" target="_blank" rel="noopener">ImgBB Album (${item.imgbb_count || 0})</a>`);
         }
         if (item.release_url) {
           buttons.push(`<a class="btn" href="${esc(item.release_url)}" target="_blank" rel="noopener">Release Page</a>`);
@@ -185,9 +170,12 @@
       }
     }
 
-    fetch(`${PAGES_BASE}/data/releases.json`)
+    const urlQ = new URLSearchParams(location.search).get("q") || "";
+    if (urlQ) search.value = urlQ;
+
+    fetch("data/releases.json")
       .then(r => r.json())
-      .then(data => { items = data; render(); })
+      .then(data => { items = data; render(search.value); })
       .catch(() => { stats.textContent = "Failed to load data/releases.json"; });
 
     search.addEventListener("input", () => render(search.value));
