@@ -429,10 +429,69 @@
         "url": "https://github.com/MrSpidy32/mega-img-releases/releases/download/img-14-49455388333-4/LilyAlcott-yungllamacita-Visit-onlyshare.io-FOR-MORE-batch01-part01.pdf"
       }
     ],
-    "gofile_links": [],
-    "pixeldrain_links": [],
-    "imgbb_count": 0,
-    "imgbb_album_url": "",
+    "gofile_links": [
+      {
+        "host": "gofile",
+        "filename": "LilyAlcott-yungllamacita-Visit-onlyshare.io-FOR-MORE-batch01-part01.zip",
+        "size_bytes": 1654324860,
+        "size_human": "1.54 GB",
+        "download_page": "https://gofile.io/d/SyPJAWZE",
+        "file_id": "8f6abbd0-25f1-47b2-ad3d-706cbb9d9d28",
+        "parent_folder": "de5b0461-3141-41c9-9c17-dd823c6ec28d",
+        "code": "GjvwVnrm"
+      },
+      {
+        "host": "gofile",
+        "filename": "LilyAlcott-yungllamacita-Visit-onlyshare.io-FOR-MORE-batch01-part01.cbz",
+        "size_bytes": 1654324860,
+        "size_human": "1.54 GB",
+        "download_page": "https://gofile.io/d/SyPJAWZE",
+        "file_id": "96fe4116-3d8d-480e-9250-c36a66b54f99",
+        "parent_folder": "de5b0461-3141-41c9-9c17-dd823c6ec28d",
+        "code": "D5KXhTPV"
+      },
+      {
+        "host": "gofile",
+        "filename": "LilyAlcott-yungllamacita-Visit-onlyshare.io-FOR-MORE-batch01-part01.pdf",
+        "size_bytes": 1654535529,
+        "size_human": "1.54 GB",
+        "download_page": "https://gofile.io/d/SyPJAWZE",
+        "file_id": "8e9538b8-3208-4ac9-ae1e-a068adcceacc",
+        "parent_folder": "de5b0461-3141-41c9-9c17-dd823c6ec28d",
+        "code": "8BpQyb7X"
+      }
+    ],
+    "pixeldrain_links": [
+      {
+        "host": "pixeldrain",
+        "filename": "LilyAlcott-yungllamacita-Visit-onlyshare.io-FOR-MORE-batch01-part01.zip",
+        "size_bytes": 1654324860,
+        "size_human": "1.54 GB",
+        "id": "3sMmvkzq",
+        "download_page": "https://pixeldrain.com/u/3sMmvkzq",
+        "direct_url": "https://pixeldrain.com/api/file/3sMmvkzq"
+      },
+      {
+        "host": "pixeldrain",
+        "filename": "LilyAlcott-yungllamacita-Visit-onlyshare.io-FOR-MORE-batch01-part01.cbz",
+        "size_bytes": 1654324860,
+        "size_human": "1.54 GB",
+        "id": "Vr6xKZLd",
+        "download_page": "https://pixeldrain.com/u/Vr6xKZLd",
+        "direct_url": "https://pixeldrain.com/api/file/Vr6xKZLd"
+      },
+      {
+        "host": "pixeldrain",
+        "filename": "LilyAlcott-yungllamacita-Visit-onlyshare.io-FOR-MORE-batch01-part01.pdf",
+        "size_bytes": 1654535529,
+        "size_human": "1.54 GB",
+        "id": "GzfWFs9A",
+        "download_page": "https://pixeldrain.com/u/GzfWFs9A",
+        "direct_url": "https://pixeldrain.com/api/file/GzfWFs9A"
+      }
+    ],
+    "imgbb_count": 50,
+    "imgbb_album_url": "imgbb/img-14-49455388333-4.html",
     "thumbnails": [
       "thumbnails/img-14-49455388333-4/thumb1.jpg",
       "thumbnails/img-14-49455388333-4/thumb2.jpg"
