@@ -1,5 +1,105 @@
 [
   {
+    "release_tag": "img-16-49480436844",
+    "release_url": "https://github.com/MrSpidy32/mega-img-releases/releases/tag/img-16-49480436844",
+    "title": "Picky Vicky",
+    "slug": "Picky-Vicky",
+    "source_url": "https://mega.nz/folder/h2R2nRZB#rYcW-fZZ-gmMnfaACPwQag",
+    "image_count": 1507,
+    "skipped_non_image_count": 5041,
+    "total_images_human": "306.40 MB",
+    "zip_urls": [
+      {
+        "filename": "Picky-Vicky.zip",
+        "size_human": "306.59 MB",
+        "url": "https://github.com/MrSpidy32/mega-img-releases/releases/download/img-16-49480436844/Picky-Vicky.zip"
+      }
+    ],
+    "cbz_urls": [
+      {
+        "filename": "Picky-Vicky.cbz",
+        "size_human": "306.59 MB",
+        "url": "https://github.com/MrSpidy32/mega-img-releases/releases/download/img-16-49480436844/Picky-Vicky.cbz"
+      }
+    ],
+    "pdf_urls": [
+      {
+        "filename": "Picky-Vicky.pdf",
+        "size_human": "307.11 MB",
+        "url": "https://github.com/MrSpidy32/mega-img-releases/releases/download/img-16-49480436844/Picky-Vicky.pdf"
+      }
+    ],
+    "gofile_links": [
+      {
+        "host": "gofile",
+        "filename": "Picky-Vicky.zip",
+        "size_bytes": 321484984,
+        "size_human": "306.59 MB",
+        "download_page": "https://gofile.io/d/SyPJAWZE",
+        "file_id": "8f3b40c2-2442-4608-8d11-fcd8838c7fc0",
+        "parent_folder": "de5b0461-3141-41c9-9c17-dd823c6ec28d",
+        "code": "43jnDkfH"
+      },
+      {
+        "host": "gofile",
+        "filename": "Picky-Vicky.cbz",
+        "size_bytes": 321484984,
+        "size_human": "306.59 MB",
+        "download_page": "https://gofile.io/d/SyPJAWZE",
+        "file_id": "db4888fc-9bf1-451a-a6f2-604e54d5e556",
+        "parent_folder": "de5b0461-3141-41c9-9c17-dd823c6ec28d",
+        "code": "abn0Bmra"
+      },
+      {
+        "host": "gofile",
+        "filename": "Picky-Vicky.pdf",
+        "size_bytes": 322025457,
+        "size_human": "307.11 MB",
+        "download_page": "https://gofile.io/d/SyPJAWZE",
+        "file_id": "ab602b37-0e21-4e9d-b676-deb2c1c9c3ca",
+        "parent_folder": "de5b0461-3141-41c9-9c17-dd823c6ec28d",
+        "code": "MsNtiqsX"
+      }
+    ],
+    "pixeldrain_links": [
+      {
+        "host": "pixeldrain",
+        "filename": "Picky-Vicky.zip",
+        "size_bytes": 321484984,
+        "size_human": "306.59 MB",
+        "id": "FTH6sTBk",
+        "download_page": "https://pixeldrain.com/u/FTH6sTBk",
+        "direct_url": "https://pixeldrain.com/api/file/FTH6sTBk"
+      },
+      {
+        "host": "pixeldrain",
+        "filename": "Picky-Vicky.cbz",
+        "size_bytes": 321484984,
+        "size_human": "306.59 MB",
+        "id": "svgb9dw5",
+        "download_page": "https://pixeldrain.com/u/svgb9dw5",
+        "direct_url": "https://pixeldrain.com/api/file/svgb9dw5"
+      },
+      {
+        "host": "pixeldrain",
+        "filename": "Picky-Vicky.pdf",
+        "size_bytes": 322025457,
+        "size_human": "307.11 MB",
+        "id": "unsttYJK",
+        "download_page": "https://pixeldrain.com/u/unsttYJK",
+        "direct_url": "https://pixeldrain.com/api/file/unsttYJK"
+      }
+    ],
+    "imgbb_count": 50,
+    "imgbb_album_url": "imgbb/img-16-49480436844.html",
+    "thumbnails": [
+      "thumbnails/img-16-49480436844/thumb1.jpg",
+      "thumbnails/img-16-49480436844/thumb2.jpg"
+    ],
+    "runner_ip": "172.172.198.234",
+    "created_at": "2026-12-15T06:43:52Z"
+  },
+  {
     "release_tag": "img-15-49474388414-4",
     "release_url": "https://github.com/MrSpidy32/mega-img-releases/releases/tag/img-15-49474388414-4",
     "title": "sweetie_fox",
