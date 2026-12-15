@@ -129,10 +129,69 @@
         "url": "https://github.com/MrSpidy32/mega-img-releases/releases/download/img-15-49474388414-4/sweetie_fox.pdf"
       }
     ],
-    "gofile_links": [],
-    "pixeldrain_links": [],
-    "imgbb_count": 0,
-    "imgbb_album_url": "",
+    "gofile_links": [
+      {
+        "host": "gofile",
+        "filename": "sweetie_fox.zip",
+        "size_bytes": 1063423692,
+        "size_human": "1014.16 MB",
+        "download_page": "https://gofile.io/d/SyPJAWZE",
+        "file_id": "bcb11c57-d17e-47ce-959d-8d5cad2f6244",
+        "parent_folder": "de5b0461-3141-41c9-9c17-dd823c6ec28d",
+        "code": "4e1gt9p5"
+      },
+      {
+        "host": "gofile",
+        "filename": "sweetie_fox.cbz",
+        "size_bytes": 1063423692,
+        "size_human": "1014.16 MB",
+        "download_page": "https://gofile.io/d/SyPJAWZE",
+        "file_id": "ea578807-79e3-4850-8802-20396b50c84a",
+        "parent_folder": "de5b0461-3141-41c9-9c17-dd823c6ec28d",
+        "code": "bSLjUKiX"
+      },
+      {
+        "host": "gofile",
+        "filename": "sweetie_fox.pdf",
+        "size_bytes": 1026364063,
+        "size_human": "978.82 MB",
+        "download_page": "https://gofile.io/d/SyPJAWZE",
+        "file_id": "a1400501-88bd-419f-b7e5-f9490646650d",
+        "parent_folder": "de5b0461-3141-41c9-9c17-dd823c6ec28d",
+        "code": "TrpvYaCQ"
+      }
+    ],
+    "pixeldrain_links": [
+      {
+        "host": "pixeldrain",
+        "filename": "sweetie_fox.zip",
+        "size_bytes": 1063423692,
+        "size_human": "1014.16 MB",
+        "id": "6FHAPixw",
+        "download_page": "https://pixeldrain.com/u/6FHAPixw",
+        "direct_url": "https://pixeldrain.com/api/file/6FHAPixw"
+      },
+      {
+        "host": "pixeldrain",
+        "filename": "sweetie_fox.cbz",
+        "size_bytes": 1063423692,
+        "size_human": "1014.16 MB",
+        "id": "CPzG8TC2",
+        "download_page": "https://pixeldrain.com/u/CPzG8TC2",
+        "direct_url": "https://pixeldrain.com/api/file/CPzG8TC2"
+      },
+      {
+        "host": "pixeldrain",
+        "filename": "sweetie_fox.pdf",
+        "size_bytes": 1026364063,
+        "size_human": "978.82 MB",
+        "id": "9fKoWRgL",
+        "download_page": "https://pixeldrain.com/u/9fKoWRgL",
+        "direct_url": "https://pixeldrain.com/api/file/9fKoWRgL"
+      }
+    ],
+    "imgbb_count": 50,
+    "imgbb_album_url": "imgbb/img-15-49474388414-4.html",
     "thumbnails": [
       "thumbnails/img-15-49474388414-4/thumb1.jpg",
       "thumbnails/img-15-49474388414-4/thumb2.jpg"
