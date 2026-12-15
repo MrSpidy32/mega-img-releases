@@ -138,7 +138,7 @@
             buttons.push(`<a class="btn" href="${esc(entry.url)}">${label}${suffix} (${esc(entry.size_human)})</a>`);
           });
         }
-        for gf of (item.gofile_links || []) {
+        for (const gf of (item.gofile_links || [])) {
           buttons.push(`<a class="btn" href="${esc(gf.download_page)}" target="_blank" rel="noopener">Gofile: ${esc(gf.filename)}</a>`);
         }
         for (const pd of (item.pixeldrain_links || [])) {
