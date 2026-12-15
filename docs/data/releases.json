@@ -329,10 +329,69 @@
         "url": "https://github.com/MrSpidy32/mega-img-releases/releases/download/img-15-49474388414-2/Bellamurr-ofxmega-on-TELEGRAM-batch02.pdf"
       }
     ],
-    "gofile_links": [],
-    "pixeldrain_links": [],
-    "imgbb_count": 0,
-    "imgbb_album_url": "",
+    "gofile_links": [
+      {
+        "host": "gofile",
+        "filename": "Bellamurr-ofxmega-on-TELEGRAM-batch02.zip",
+        "size_bytes": 610637911,
+        "size_human": "582.35 MB",
+        "download_page": "https://gofile.io/d/SyPJAWZE",
+        "file_id": "aadf202d-a8fd-4c77-96ee-bfd438ed22f4",
+        "parent_folder": "de5b0461-3141-41c9-9c17-dd823c6ec28d",
+        "code": "JPooVIZz"
+      },
+      {
+        "host": "gofile",
+        "filename": "Bellamurr-ofxmega-on-TELEGRAM-batch02.cbz",
+        "size_bytes": 610637911,
+        "size_human": "582.35 MB",
+        "download_page": "https://gofile.io/d/SyPJAWZE",
+        "file_id": "9ce44396-d3f6-47e1-88d9-9e70e2732423",
+        "parent_folder": "de5b0461-3141-41c9-9c17-dd823c6ec28d",
+        "code": "cu8HYA27"
+      },
+      {
+        "host": "gofile",
+        "filename": "Bellamurr-ofxmega-on-TELEGRAM-batch02.pdf",
+        "size_bytes": 596913836,
+        "size_human": "569.26 MB",
+        "download_page": "https://gofile.io/d/SyPJAWZE",
+        "file_id": "a23bd698-629e-49da-a612-8ae2c8d8fc3f",
+        "parent_folder": "de5b0461-3141-41c9-9c17-dd823c6ec28d",
+        "code": "EGz3ybun"
+      }
+    ],
+    "pixeldrain_links": [
+      {
+        "host": "pixeldrain",
+        "filename": "Bellamurr-ofxmega-on-TELEGRAM-batch02.zip",
+        "size_bytes": 610637911,
+        "size_human": "582.35 MB",
+        "id": "sydnaaDZ",
+        "download_page": "https://pixeldrain.com/u/sydnaaDZ",
+        "direct_url": "https://pixeldrain.com/api/file/sydnaaDZ"
+      },
+      {
+        "host": "pixeldrain",
+        "filename": "Bellamurr-ofxmega-on-TELEGRAM-batch02.cbz",
+        "size_bytes": 610637911,
+        "size_human": "582.35 MB",
+        "id": "YzyHof4h",
+        "download_page": "https://pixeldrain.com/u/YzyHof4h",
+        "direct_url": "https://pixeldrain.com/api/file/YzyHof4h"
+      },
+      {
+        "host": "pixeldrain",
+        "filename": "Bellamurr-ofxmega-on-TELEGRAM-batch02.pdf",
+        "size_bytes": 596913836,
+        "size_human": "569.26 MB",
+        "id": "3t4tREWv",
+        "download_page": "https://pixeldrain.com/u/3t4tREWv",
+        "direct_url": "https://pixeldrain.com/api/file/3t4tREWv"
+      }
+    ],
+    "imgbb_count": 50,
+    "imgbb_album_url": "imgbb/img-15-49474388414-2.html",
     "thumbnails": [
       "thumbnails/img-15-49474388414-2/thumb1.jpg",
       "thumbnails/img-15-49474388414-2/thumb2.jpg"
