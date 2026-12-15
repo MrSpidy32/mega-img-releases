@@ -504,12 +504,25 @@
         footerCount.textContent = `${items.length} releases · ${num(totalImages)} images`;
       }
 
+      function pickCardThumbs(rawThumbs) {
+        const list = Array.isArray(rawThumbs) ? rawThumbs.filter(Boolean) : [];
+        if (list.length <= 2) return list;
+        const margin = list.length >= 4 ? Math.max(1, Math.floor(list.length / 4)) : 0;
+        const middle = list.slice(margin, list.length - margin);
+        const pool = (middle.length >= 2 ? middle : list).slice();
+        for (let i = pool.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        return pool.slice(0, 2);
+      }
+
       function card(item, index) {
         const el = document.createElement("article");
         el.className = "card";
         el.style.setProperty("--i", String(Math.min(index, 12)));
 
-        const thumbs = (item.thumbnails || []).slice(0, 2);
+        const thumbs = pickCardThumbs(item.thumbnails);
         const cover = thumbs.length
           ? `<div class="cover${thumbs.length > 1 ? " duo" : ""}">${thumbs.map((src) =>
               `<img src="${esc(src)}" alt="" loading="lazy" decoding="async" onerror="this.remove()" />`
